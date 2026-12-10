@@ -33,6 +33,9 @@ jobs:
       - name: Extract project
         run: |
           unzip -q Vix_Soccer_Android_Starter.zip -d appsrc
+          - name: Fix Java version
+        run: |
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' appsrc/vix_soccer_android/app/build.gradle.kts
 
       - name: Build APK
         run: |

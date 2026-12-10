@@ -1,0 +1,46 @@
+name: Build VIX SOCCER APK
+
+on:
+  push:
+    paths:
+      - 'Vix_Soccer_Android_Starter.zip'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+          echo "$GITHUB_WORKSPACE/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Extract project
+        run: |
+          unzip -q Vix_Soccer_Android_Starter.zip -d appsrc
+
+      - name: Build APK
+        run: |
+          cd appsrc/vix_soccer_android
+          gradle --no-daemon assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIX-SOCCER-APK
+          path: appsrc/vix_soccer_android/app/build/outputs/apk/debug/app-debug.apk
